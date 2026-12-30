@@ -1,0 +1,26 @@
+{
+  "name": "fart-town-robot-reels",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" },
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "remoteUser": "vscode",
+  "runArgs": ["--shm-size=2g", "--cap-add=SYS_ADMIN"],
+  "mounts": [],
+  "postStartCommand": "echo 'Container ready. Run: bash scripts/build.sh'",
+  "forwardPorts": [],
+  "portsAttributes": {}
+}

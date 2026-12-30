@@ -1,0 +1,9 @@
+node_modules/
+out/
+audio/*.wav
+audio/*.mp3
+story/voice/*.wav
+chrome-headless-shell-dir/
+chrome-test.exe
+*.log
+.DS_Store
