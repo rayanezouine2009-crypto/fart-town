@@ -9,11 +9,17 @@ for w in words: lines.setdefault(w['line'], []).append(w)
 Wf = lambda l, i: round(lines[l][i]['s'] * FPS)
 fr = lambda f: int(f / FPS * SR)
 def ld(p):
-    y, sr = sf.read(p, always_2d=True); assert sr == SR; return y
-voice = ld('story/voice/voice_t.wav')[:, 0]
-v = np.zeros(N); v[:min(N, len(voice))] = voice[:N]
+    try:
+        y, sr = sf.read(p, always_2d=True); assert sr == SR; return y
+    except Exception as e:
+        print(f"[mix] warning: could not load {p} ({e}); using silence")
+        return np.zeros((N, 2))
+voice = ld('story/voice/voice_t.wav')
+v = np.zeros(N)
+if voice.size:
+    v[:min(N, voice.shape[0])] = voice[:, 0][:min(N, voice.shape[0])]
 music = ld('audio/numbers-bgm.wav')
-m = np.zeros((N, 2)); m[:] = music[:N]
+m = np.zeros((N, 2)); m[:min(N, music.shape[0])] = music[:min(N, music.shape[0])]
 r = np.random.default_rng(3)
 t = lambda d: np.arange(int(d * SR)) / SR
 def env(n, a=0.004, d=0.12):
@@ -40,17 +46,20 @@ huss1, huss3 = ld('audio/in-this-town-huss.wav'), ld('audio/huss-huss-huss.wav')
 cues = []
 def cue(name, f, sig, g=1.0):
     put(sig, f, g); cues.append(f"{f:5d}  {f/FPS:6.2f}s  {name}")
-for f in [Wf(0, 4), Wf(0, 13), Wf(1, 4), Wf(17, 8)]: cue('block pop +1', f, pop(), 0.8)
-cue('ding 6', Wf(2, 4), ding(1320), 0.5); cue('ding 19', Wf(2, 9), ding(990), 0.6)
-cue('whoosh up to tower', Wf(3, 3) - 8, huss1, 0.7); cue('thump clock tower', Wf(3, 6), thump(), 0.7)
-cue('saw', Wf(4, 7) - 10, saw(0.75), 0.55)
+for f in [Wf(0, 4), Wf(17, 8)]: cue('block pop +1', f, pop(), 0.8)
+cue('toot', Wf(1, 1), pop() * 0.6, 0.5)
+cue('ding 6', Wf(2, 4), ding(1320), 0.5); cue('ding 19', Wf(3, 7), ding(990), 0.6)
+cue('whoosh up to steeple', Wf(3, 3) - 8, huss1, 0.7); cue('thump', Wf(3, 6), thump(), 0.7)
+cue('gas mask ding', Wf(4, 8), ding(880), 0.5)
 for i in range(4): cue(f'block lands {i}', Wf(4, 8) + 1 + int(i * 1.5) + 16, thump(160 + i * 25), 0.35)
-cue('boing ???', Wf(7, 6), boing(), 0.6); cue('ding 0 lies', Wf(6, 5), ding(1760), 0.35)
-cue('blip ...', Wf(10, 0), pop() * 0.5, 0.6)
-cue('!!!', Wf(14, 2), ding(660), 0.5)
-cue('whoosh crane up', Wf(14, 4) - 4, huss3, 0.8); cue('thump clock', Wf(14, 8), thump(55), 0.9)
-cue('whoosh fall', Wf(15, 0) - 2, huss1[::-1].copy(), 0.8)
-cue('impact reveal', Wf(16, 0) - 2, thump(45), 1.0)
+cue('0 farts ding', Wf(5, 2), ding(1760), 0.4)
+cue('??? boing', Wf(7, 6), boing(), 0.6)
+cue('blip ...', Wf(9, 0), pop() * 0.5, 0.6)
+cue('BEANS ding', Wf(11, 8), ding(1200), 0.5)
+cue('whoosh up', Wf(14, 4) - 4, huss3, 0.8); cue('thump look up', Wf(14, 8), thump(55), 0.9)
+cue('!!!', Wf(15, 2), ding(660), 0.5)
+cue('impact reveal', Wf(15, 0) - 2, huss1[::-1].copy(), 0.8)
+cue('thump reveal', Wf(16, 0), thump(45), 1.0)
 # music: duck to -11 dB under speech, drop to silence on "the whole square went quiet" until "Pip looked up"
 vin = np.abs(v); k = int(0.25 * SR)
 from scipy.ndimage import maximum_filter1d, uniform_filter1d

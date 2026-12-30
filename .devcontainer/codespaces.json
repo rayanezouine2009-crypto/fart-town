@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json.schemastore.org/codespaces",
+  "machine": "codespace-linux-2cores-8gb",
+  "workspaceFile": "CODESPACES.md",
+  "hideWelcome": true
+}

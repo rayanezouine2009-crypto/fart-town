@@ -18,9 +18,9 @@
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
   "remoteUser": "vscode",
-  "runArgs": ["--shm-size=2g", "--cap-add=SYS_ADMIN"],
+  "runArgs": ["--shm-size=2g"],
   "mounts": [],
-  "postStartCommand": "echo 'Container ready. Run: bash scripts/build.sh'",
+  "postStartCommand": "echo 'Container ready. Smoke test: bash scripts/test_render.sh; full: bash scripts/build_cloud.sh'",
   "forwardPorts": [],
   "portsAttributes": {}
 }
